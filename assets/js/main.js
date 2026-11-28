@@ -2,29 +2,41 @@
 const header = document.getElementById('siteHeader');
 const menuToggle = document.getElementById('menuToggle');
 const navLinks = document.getElementById('navLinks');
+const navActions = document.querySelector('.nav-actions');
 const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (menuToggle && header) {
+  const setMobileCtaOffset = () => {
+    if (!navLinks) return;
+    const isMobile = window.matchMedia('(max-width: 760px)').matches;
+    if (isMobile && header.classList.contains('open')) {
+      header.style.setProperty('--mobile-cta-y', `${navLinks.offsetHeight + 8}px`);
+    } else {
+      header.style.removeProperty('--mobile-cta-y');
+    }
+  };
+
+  const closeMenu = () => {
+    header.classList.remove('open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'Buka menu');
+    setMobileCtaOffset();
+  };
+
   menuToggle.addEventListener('click', () => {
     const isOpen = header.classList.toggle('open');
     menuToggle.setAttribute('aria-expanded', String(isOpen));
     menuToggle.setAttribute('aria-label', isOpen ? 'Tutup menu' : 'Buka menu');
+    setMobileCtaOffset();
   });
 
-  navLinks?.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      header.classList.remove('open');
-      menuToggle.setAttribute('aria-expanded', 'false');
-      menuToggle.setAttribute('aria-label', 'Buka menu');
-    });
-  });
+  navLinks?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+  navActions?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
 
   document.addEventListener('click', (e) => {
-    if (header.classList.contains('open') && !header.contains(e.target)) {
-      header.classList.remove('open');
-      menuToggle.setAttribute('aria-expanded', 'false');
-    }
+    if (header.classList.contains('open') && !header.contains(e.target)) closeMenu();
   });
+  window.addEventListener('resize', setMobileCtaOffset);
 }
 
 // Header scroll state
